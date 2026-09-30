@@ -1,6 +1,6 @@
 ---
 title: Zero Emissions Vehicles in California
-author: Your Name Here
+author: Beckham Beauchemin
 format: typst
 ---
 
