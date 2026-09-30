@@ -4,15 +4,15 @@ author: Your Name Here
 format: typst
 ---
 
-Replace the placeholders below with your responses and R code. Refer to the project assignment for the full instructions. For Part 4, complete four of the five questions and remove the section you do not choose.
+Replace the placeholders below with your responses and R code. Refer to the project assignment for the full instructions. For Part 4, complete three of the five questions and remove the section you do not choose.
 
 ### Part 1: The CEC Dashboard
 
 Write three different questions you are curious about that can be answered by interacting with the CEC dashboard.
 
-1. [Your first question here.]
-2. [Your second question here.]
-3. [Your third question here.]
+1.  How has market share of ZEV sales changed overtime?
+2.  What areas have the highest concentration of ZEV adoption? Using the County map can help get a better picture of this.
+3.  Over the time period of this dashboard what is one overarching change that has occurred relating to sales of ZEVs?
 
 ### Part 2: The Data Behind the Dashboard
 
@@ -22,25 +22,30 @@ Save `New_ZEV_Sales_Last_updated_07-17-2026_ada.xlsx` in your repository's `data
 
 ```{r}
 # Add your package-loading and data-import code here.
+# install.packages("readxl") # run this once to install the package
+library(readxl)
+zev <- read_excel("data/New_ZEV_Sales_Last_updated_07-17-2026_ada.xlsx",
+  sheet = "County")
+View(zev)
 ```
 
 #### What does the data record?
 
 After reviewing all three sheets and the dashboard documentation, explain precisely whether the data records new ZEV sales, purchases, or registrations.
 
-[Your answer here.]
+The data determines a new ZEV sale by counting vehicles that have no transfer of ownership and were purchased in the specified time range. The DMV data does not identify a vehicle registration as a sale, so they only count vehicles with low odometer readings of 120 or less and a model year one year before or one year after the registration year.
 
 #### Included and excluded transactions
 
 What types of transactions are included in the tally, and what types are excluded?
 
-[Your answer here.]
+Transactions included in the tally are newly purchased ZEVs registered in California and purchased within the timeframe. Transactions excluded are transfers of ownership (used car sales) and ZEVs with a high odometer rating (brought in from outside California).
 
 #### Unit of observation
 
 For the County sheet, what does each row represent?
 
-[Your answer here.]
+Each row in the County sheet represents a group of ZEVs that have matching characteristics in order to group their sales together. The "Number of Vehicles" column tells you how many ZEVs were sold that had matching characteristics as the previous columns describe.
 
 ### Part 3: Checking the Dashboard
 
@@ -48,7 +53,7 @@ For each statistic, identify where it appears on the dashboard and recreate it f
 
 #### 1. Cumulative light-duty ZEV sales through 2026
 
-**Dashboard location and reported value(s):** [Your response here.]
+**Dashboard location and reported value(s):** \[Your response here.\]
 
 ```{r}
 # Add your dplyr pipeline here.
@@ -56,11 +61,11 @@ For each statistic, identify where it appears on the dashboard and recreate it f
 
 **Result and comparison, or explanation of why this cannot be recreated:**
 
-[Your response here.]
+\[Your response here.\]
 
 #### 2. Year-to-date 2026 total sales
 
-**Dashboard location and reported value(s):** [Your response here.]
+**Dashboard location and reported value(s):** \[Your response here.\]
 
 ```{r}
 # Add your dplyr pipeline here.
@@ -68,15 +73,15 @@ For each statistic, identify where it appears on the dashboard and recreate it f
 
 **Result and comparison, or explanation of why this cannot be recreated:**
 
-[Your response here.]
+\[Your response here.\]
 
 #### 3. Year-to-date 2026 total sales for your county
 
 Use your home county if you are from California; otherwise, use Alameda County.
 
-**County:** [Your county here.]
+**County:** \[Your county here.\]
 
-**Dashboard location and reported value(s):** [Your response here.]
+**Dashboard location and reported value(s):** \[Your response here.\]
 
 ```{r}
 # Add your dplyr pipeline here.
@@ -84,11 +89,11 @@ Use your home county if you are from California; otherwise, use Alameda County.
 
 **Result and comparison, or explanation of why this cannot be recreated:**
 
-[Your response here.]
+\[Your response here.\]
 
 #### 4. 2026 total sales separated by BEV, PHEV, and FCEV
 
-**Dashboard location and reported value(s):** [Your response here.]
+**Dashboard location and reported value(s):** \[Your response here.\]
 
 ```{r}
 # Add your dplyr pipeline here.
@@ -96,11 +101,11 @@ Use your home county if you are from California; otherwise, use Alameda County.
 
 **Result and comparison, or explanation of why this cannot be recreated:**
 
-[Your response here.]
+\[Your response here.\]
 
 #### 5. Year-to-date ZEV Share
 
-**Dashboard location and reported value(s):** [Your response here.]
+**Dashboard location and reported value(s):** \[Your response here.\]
 
 ```{r}
 # Add your dplyr pipeline here.
@@ -108,11 +113,11 @@ Use your home county if you are from California; otherwise, use Alameda County.
 
 **Result and comparison, or explanation of why this cannot be recreated:**
 
-[Your response here.]
+\[Your response here.\]
 
 #### 6. Counts of 2026 Tesla sales, split by model
 
-**Dashboard location and reported value(s):** [Your response here.]
+**Dashboard location and reported value(s):** \[Your response here.\]
 
 ```{r}
 # Add your dplyr pipeline here.
@@ -120,13 +125,13 @@ Use your home county if you are from California; otherwise, use Alameda County.
 
 **Result and comparison, or explanation of why this cannot be recreated:**
 
-[Your response here.]
+\[Your response here.\]
 
 #### 7. Counts of 2026 sales, split first by make, then by model
 
 Optional extra challenge: replicate the dashboard’s row arrangement.
 
-**Dashboard location and reported value(s):** [Your response here.]
+**Dashboard location and reported value(s):** \[Your response here.\]
 
 ```{r}
 # Add your dplyr pipeline here.
@@ -134,27 +139,27 @@ Optional extra challenge: replicate the dashboard’s row arrangement.
 
 **Result and comparison, or explanation of why this cannot be recreated:**
 
-[Your response here.]
+\[Your response here.\]
 
 ### Part 4: Beyond the Dashboard
 
-Select **four of the following five questions**. For each selected question, include your analysis and state the strongest reason someone could argue that your analysis is misleading.
+Select **three of the following five questions**. For each selected question, include your analysis and state the strongest reason someone could argue that your analysis is misleading.
 
-**Questions selected:** [List four letters here.]
+**Questions selected:** \[List four letters here.\]
 
 #### A. Your Questions
 
 Select one of the questions you wrote in Part 1 and answer it using the data. If it cannot be answered, explain what additional data you would need.
 
-**Selected question:** [Your question here.]
+**Selected question:** \[Your question here.\]
 
 ```{r}
 # Add your analysis code here, if applicable.
 ```
 
-**Answer, or additional data needed:** [Your response here.]
+**Answer, or additional data needed:** \[Your response here.\]
 
-**Strongest reason this analysis could be misleading:** [Your response here.]
+**Strongest reason this analysis could be misleading:** \[Your response here.\]
 
 #### B. Tax Credit Effect
 
@@ -164,9 +169,9 @@ The assignment describes incentives ending on September 30, 2025. Is there a Q3 
 # Add your analysis code here.
 ```
 
-**Answer and comparison of BEVs and PHEVs:** [Your response here.]
+**Answer and comparison of BEVs and PHEVs:** \[Your response here.\]
 
-**Strongest reason this analysis could be misleading:** [Your response here.]
+**Strongest reason this analysis could be misleading:** \[Your response here.\]
 
 #### C. Market Concentration
 
@@ -176,23 +181,23 @@ Compute a Herfindahl index across makes for each year. Is the ZEV market becomin
 # Add your analysis code here.
 ```
 
-**Answer and interpretation:** [Your response here.]
+**Answer and interpretation:** \[Your response here.\]
 
-**Strongest reason this analysis could be misleading:** [Your response here.]
+**Strongest reason this analysis could be misleading:** \[Your response here.\]
 
 #### D. Brand Geography
 
 Which make is disproportionately popular in each county compared with its statewide share? Explain how you construct your statistic and justify any data exclusions.
 
-**Statistic and any exclusions:** [Your response here.]
+**Statistic and any exclusions:** \[Your response here.\]
 
 ```{r}
 # Add your analysis code here.
 ```
 
-**Answer and interpretation:** [Your response here.]
+**Answer and interpretation:** \[Your response here.\]
 
-**Strongest reason this analysis could be misleading:** [Your response here.]
+**Strongest reason this analysis could be misleading:** \[Your response here.\]
 
 #### E. The Elon Effect
 
@@ -206,14 +211,14 @@ rep_counties <- c("Kern", "Shasta", "Modoc", "Lassen", "Tehama", "Kings",
                   "Placer", "El Dorado")
 ```
 
-**Comparison years and rationale:** [Your response here.]
+**Comparison years and rationale:** \[Your response here.\]
 
-**Choice of raw sales counts or proportion of ZEV sales, and what this statistic does and does not control for:** [Your response here.]
+**Choice of raw sales counts or proportion of ZEV sales, and what this statistic does and does not control for:** \[Your response here.\]
 
 ```{r}
 # Add your analysis code here.
 ```
 
-**Answer and interpretation:** [Your response here.]
+**Answer and interpretation:** \[Your response here.\]
 
-**Strongest reason this analysis could be misleading:** [Your response here.]
+**Strongest reason this analysis could be misleading:** \[Your response here.\]
