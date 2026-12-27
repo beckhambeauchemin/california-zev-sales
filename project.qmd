@@ -1,209 +1,168 @@
 ---
-title: Zero Emissions Vehicles in California
+title: Zero-Emission Vehicle Sales in California
 author: Beckham Beauchemin
 format: typst
 ---
 
-Replace the placeholders below with your responses and R code. Refer to the project assignment for the full instructions. For Part 4, complete three of the five questions and remove the section you do not choose.
+*Developed for UC Berkeley STAT 133 (Fall 2026). Data snapshot: July 17, 2026.*
 
-### Part 1: The CEC Dashboard
+## Overview
 
-Write three different questions you are curious about that can be answered by interacting with the CEC dashboard.
+For this project, I used California Energy Commission data to recreate statistics from the ZEV sales dashboard and look at what the data tells us about electric vehicles in California. I focused on changes in sales around the end of 2025 and how concentrated ZEV sales are across different car companies. The data runs through the first half of 2026, so the 2026 numbers are year-to-date, not full-year totals.
 
-1.  How has market share of ZEV sales changed overtime?
-2.  What areas have the highest concentration of ZEV adoption? Using the County map can help get a better picture of this.
-3.  Over the time period of this dashboard what is one overarching change that has occurred relating to sales of ZEVs?
+## The Data Behind the Dashboard
 
-### Part 2: The Data Behind the Dashboard
-
-#### Import the data
-
-Save `New_ZEV_Sales_Last_updated_07-17-2026_ada.xlsx` in your repository's `data/` folder. Add code below to load the packages you need and import the County sheet as `zev`.
+### Importing the data
 
 ```{r}
-# Add your package-loading and data-import code here.
 library(dplyr)
-# install.packages("readxl") # run this once to install the package
 library(readxl)
 zev <- read_excel("data/New_ZEV_Sales_Last_updated_07-17-2026_ada.xlsx",
   sheet = "County")
-View(zev)
 ```
 
 #### What does the data record?
 
-After reviewing all three sheets and the dashboard documentation, explain precisely whether the data records new ZEV sales, purchases, or registrations.
-
-The data determines a new ZEV sale by counting vehicles that have no transfer of ownership and were purchased in the specified time range. The DMV data does not identify a vehicle registration as a sale, so they only count vehicles with low odometer readings of 120 or less and a model year one year before or one year after the registration year.
+The data estimates new ZEV sales using DMV registration records because the DMV data does not directly identify whether a registration is a new sale. For 2021 onward, the CEC looks for a low odometer reading (less than 120 miles) and a model year within one year of the registration year. The CEC also uses registration history to avoid counting previously registered vehicles as new sales.
 
 #### Included and excluded transactions
 
-What types of transactions are included in the tally, and what types are excluded?
-
-Transactions included in the tally are newly purchased ZEVs registered in California and purchased within the timeframe. Transactions excluded are transfers of ownership (used car sales) and ZEVs with a high odometer rating (brought in from outside California).
+The tally is intended to capture newly sold ZEVs registered in California. Ownership transfers and vehicles that appear to have been previously registered are excluded. These are estimated new sales based on registration data, not direct purchase records.
 
 #### Unit of observation
 
-For the County sheet, what does each row represent?
-
 Each row in the County sheet represents a group of ZEVs that have matching characteristics in order to group their sales together. The "Number of Vehicles" column tells you how many ZEVs were sold that had matching characteristics as the previous columns describe.
 
-### Part 3: Checking the Dashboard
+## Checking the Dashboard
 
-For each statistic, identify where it appears on the dashboard and recreate it from `zev` using a `dplyr` pipeline. Report your result and compare it with the dashboard. If you cannot recreate a statistic, explain why; remove any unused code chunk.
+I used `dplyr` to recreate several statistics from the CEC dashboard with the County sheet. These totals refer to the July 17, 2026 dataset, not the dashboard's latest updates.
 
-#### 1. Cumulative light-duty ZEV sales through 2026
+### 1. Cumulative light-duty ZEV sales through mid-2026
 
-**Dashboard location and reported value(s):** The value of 2,702,646 can be found below the large header "LIGHT-DUTY ZEV" within the "CUMULATIVE SALES" section under the "Sales through 2026" title.
+The value of 2,702,646 can be found below the large header "LIGHT-DUTY ZEV" within the "CUMULATIVE SALES" section under the "Sales through 2026" title.
 
 ```{r}
-# Add your dplyr pipeline here.
 zev |>
    summarize(cumulative_sales = sum(`Number of Vehicles`))
 ```
 
-**Result and comparison, or explanation of why this cannot be recreated:**
+**Result:**
 
-The result is a 1 x 1 tibble of the cumulative light-duty ZEV sales through 2026 and it contains the correct value from the dashboard of 2,702,646.
+The result is a 1 x 1 tibble with 2,702,646 cumulative light-duty ZEV sales, matching the July 2026 dashboard.
 
-#### 2. Year-to-date 2026 total sales
+### 2. Year-to-date 2026 total sales
 
-**Dashboard location and reported value(s):** The value of 151,525 can be found below the large header "LIGHT-DUTY ZEV" within the "ANNUAL SALES" section under the "YTD Sales in 2026" title.
+The value of 151,525 can be found below the large header "LIGHT-DUTY ZEV" within the "ANNUAL SALES" section under the "YTD Sales in 2026" title.
 
 ```{r}
-# Add your dplyr pipeline here.
 zev |>
   filter(`Data Year` == 2026) |>
     summarize(ytd_2026_total = sum(`Number of Vehicles`))
 ```
 
-**Result and comparison, or explanation of why this cannot be recreated:**
+**Result:**
 
 The result is a 1 x 1 tibble of the year-to-date 2026 total sales and it contains the correct value from the dashboard of 151,525.
 
-#### 3. Year-to-date 2026 total sales for your county
+### 3. Year-to-date 2026 sales for Orange County
 
-Use your home county if you are from California; otherwise, use Alameda County.
-
-**County:** Orange County
-
-**Dashboard location and reported value(s):** After selecting only Orange County under the filters section, you can find the value 18,293 below the large header "LIGHT-DUTY ZEV" within the "CUMULATIVE SALES" section under the "Sales through 2026" title.
+For Orange County, the year-to-date 2026 sales total is 18,293.
 
 ```{r}
-# Add your dplyr pipeline here.
 zev |>
   filter(`Data Year` == 2026, COUNTY == "Orange") |>
     summarize(OC_ytd = sum(`Number of Vehicles`))
 ```
 
-**Result and comparison, or explanation of why this cannot be recreated:**
+**Result:**
 
 The result is a 1 x 1 tibble of the year-to-date 2026 total sales for Orange County and it contains the correct value from the dashboard of 18,293.
 
-#### 4. 2026 total sales separated by BEV, PHEV, and FCEV
+### 4. 2026 year-to-date sales by fuel type
 
-**Dashboard location and reported value(s):** The values can be found below the large header "LIGHT-DUTY ZEV" within the "ANNUAL SALES" section under the "BEV", "PHEV", and "FCEV" titles. The reported values are 132,453, 18,901 and 171 respectively.
+The values can be found below the large header "LIGHT-DUTY ZEV" within the "ANNUAL SALES" section under the "BEV", "PHEV", and "FCEV" titles. The reported values are 132,453, 18,901 and 171 respectively.
 
 ```{r}
-# Add your dplyr pipeline here.
 zev |>
   filter(`Data Year` == 2026) |>
     group_by(FUEL_TYPE) |>
       summarize(fuel_totals = sum(`Number of Vehicles`))
 ```
 
-**Result and comparison, or explanation of why this cannot be recreated:**
+**Result:**
 
-The result is a 3 x 2 tibble that includes a row for each of the fuel types listed as "Electric", "Hydrogen", and "PHEV" with the correct numerical values 132,453, 18,901 and 171 in the second column in the rows that correspond.
+The result includes the three fuel types: 132,453 battery electric vehicles (Electric), 18,901 plug-in hybrids (PHEV), and 171 fuel-cell vehicles (Hydrogen). These match the totals reported on the dashboard.
 
-#### 5. Year-to-date ZEV Share
+### 5. Year-to-date ZEV share
 
-**Dashboard location and reported value(s):** The value of 17.5% can be found below the large header "TOTAL LIGHT-DUTY" within the "ANNUAL SALES" section under the "YTD ZEV Share" title.
+The value of 17.5% can be found below the large header "TOTAL LIGHT-DUTY" within the "ANNUAL SALES" section under the "YTD ZEV Share" title.
 
-```{r}
-# Add your dplyr pipeline here.
-```
 
-**Result and comparison, or explanation of why this cannot be recreated:**
+**Why I could not recreate this:**
 
-This cannot be recreated because the data contains information about the sale of ZEVs only, thus without data on other car sales we cannot calculate this proportion.
+This cannot be recreated from the County sheet alone because it only includes ZEV sales. To calculate ZEV share, I would also need total new light-duty vehicle sales, including non-ZEVs.
 
-#### 6. Counts of 2026 Tesla sales, split by model
+### 6. 2026 Tesla sales by model
 
-**Dashboard location and reported value(s):** The values can be found in the dashboard by selecting Tesla under "Make." The values are displayed in the visualization by Tesla model. The models and sales are Y, 3, X, S, Cybertruck with values 53,682, 17,827, 2,809, 1,667, and 1,499 respectively.
+The values can be found in the dashboard by selecting Tesla under "Make." The values are displayed in the visualization by Tesla model. The models and sales are Y, 3, X, S, Cybertruck with values 53,682, 17,827, 2,809, 1,667, and 1,499 respectively.
 
 ```{r}
-# Add your dplyr pipeline here.
 zev |>
   filter(`Data Year` == 2026, MAKE == "Tesla") |>
     group_by(MODEL) |>
       summarize(Tesla_models = sum(`Number of Vehicles`))
 ```
 
-**Result and comparison, or explanation of why this cannot be recreated:**
+**Result:**
 
 The output is a 5 x 2 tibble with the correct values displayed in the second column with each model of Tesla having its own row with name listed in the first column. The values 53,682, 17,827, 2,809, 1,667, and 1,499 are all correct.
 
-#### 7. Counts of 2026 sales, split first by make, then by model
+### 7. 2026 sales by make and model
 
-Optional extra challenge: replicate the dashboard’s row arrangement.
-
-**Dashboard location and reported value(s):** The values can be found in the middle of the dashboard below the three headers make, model, and Number of New.. (title got cut off).
+The dashboard lists 2026 sales broken down by make and model.
 
 ```{r}
-# Add your dplyr pipeline here.
 zev |>
   filter(`Data Year` == 2026) |>
     group_by(MAKE, MODEL) |>
       summarize(model_count = sum(`Number of Vehicles`))
 ```
 
-**Result and comparison, or explanation of why this cannot be recreated:**
+**Result:**
 
-The outcome was a 150 x 3 tibble with a row for each model that has three columns of MAKE, MODEL, and total_sales.
+The result is a 150 x 3 tibble with a row for each model and three columns: MAKE, MODEL, and model_count.
 
-### Part 4: Beyond the Dashboard
+## Beyond the Dashboard
 
-Select **three of the following five questions**. For each selected question, include your analysis and state the strongest reason someone could argue that your analysis is misleading.
+I also looked at three questions beyond the totals on the dashboard. For each one, I considered what could make the answer misleading.
 
-**Questions selected:** \[List four letters here.\]
+### A. How has ZEV market share changed?
 
-#### A. Your Questions
 
-Select one of the questions you wrote in Part 1 and answer it using the data. If it cannot be answered, explain what additional data you would need.
+**Additional data needed:** The additional information needed would be the total new vehicle sales because then you would be able to make a proportion of the ZEV/total to find the market share. We could use mutate on the data if we had information that was both total ZEV sales and total overall sales, but unfortunately we don't have all of this info.
 
-**Selected question:** How has market share of ZEV sales changed overtime?
+**Limitation:** The dashboard has a graph that illustrates market share overtime so we can look at this to see the statistics. In order to use the data to find these values, we would need to input all of this info into the zev dataset so we can't use this dataset to compute reliable values.
 
-```{r}
-# Add your analysis code here, if applicable.
-```
+### B. Sales around the end of the federal tax credit
 
-**Answer, or additional data needed:** The additional information needed would be the total new vehicle sales because then you would be able to make a proportion of the ZEV/total to find the market share. We could use mutate on the data if we had information that was both total ZEV sales and total overall sales, but unfortunately we don't have all of this info.
-
-**Strongest reason this analysis could be misleading:** The dashboard has a graph that illustrates market share overtime so we can look at this to see the statistics. In order to use the data to find these values, we would need to input all of this info into the zev dataset so we can't use this dataset to compute reliable values.
-
-#### B. Tax Credit Effect
-
-The assignment describes incentives ending on September 30, 2025. Is there a Q3 2025 surge followed by a Q4 drop, and does it differ between BEVs and PHEVs?
+I compared Q3 and Q4 of 2025 to see whether sales fell after the federal tax credit ended in September 2025. A quarter-to-quarter comparison alone cannot show what caused the decline.
 
 ```{r}
-# Add your analysis code here.
 zev |>
   filter(`Data Year` == 2025, Quarter %in% c(3, 4), FUEL_TYPE %in% c("Electric", "PHEV")) |>
               group_by(Quarter, FUEL_TYPE) |>
                   summarize(Q3vsQ4 = sum(`Number of Vehicles`))
 ```
 
-**Answer and comparison of BEVs and PHEVs:** There is a Q4 drop following the Q3 surge in 2025. The PHEV drop was almost a cut in half, while the drop in BEVs is slightly less, but still a very significant reduction. Also, there is more BEVs in general so the reduction was \~110,000 to \~70,000 for BEVs and \~16,500 to \~8,500 for PHEVs.
+**What I found:** There is a Q4 drop following the Q3 surge in 2025. The PHEV drop was almost a cut in half, while the drop in BEVs is slightly less, but still a very significant reduction. Also, there is more BEVs in general so the reduction was \~110,000 to \~70,000 for BEVs and \~16,500 to \~8,500 for PHEVs.
 
-**Strongest reason this analysis could be misleading:** This data could be misleading because we are only selecting the 3rd and 4th quarters and not looking at them in context to other years and quarters. For example, if Q2 of 2025 had even more total sales of BEVs and PHEVs than Q3, the numbers wouldn't be considered a surge for Q3, but we aren't looking at this holistically.
+**Limitation:** This data could be misleading because we are only selecting the 3rd and 4th quarters and not looking at them in context to other years and quarters. For example, if Q2 of 2025 had even more total sales of BEVs and PHEVs than Q3, the numbers wouldn't be considered a surge for Q3, but we aren't looking at this holistically.
 
-#### C. Market Concentration
+### C. Market concentration across makes
 
-Compute a Herfindahl index across makes for each year. Is the ZEV market becoming more or less concentrated?
+I calculated the Herfindahl–Hirschman Index (HHI) for vehicle makes in each year to see how concentrated ZEV sales were among manufacturers.
 
 ```{r}
-# Add your analysis code here.
 zev |>
   group_by(`Data Year`, MAKE) |>
     summarize(make_sales = sum(`Number of Vehicles`)) |>
@@ -212,44 +171,12 @@ zev |>
           summarize(index = sum(share^2))
 ```
 
-**Answer and interpretation:** The ZEV market is becoming less concentrated over time. This means that the sales of ZEVs is being spread out across more countries, while years ago there were some companies like Tesla completely dominating the market. This is useful information because we can see what companies are thriving in the ZEV space to help promote innovation based on consumer preference and other positive indicators.
+**What I found:** The ZEV market is less concentrated than it was in its earliest years, when a small number of companies dominated sales. But the index does not decrease every year: it rises in some periods, including from 2025 to the partial 2026 data. This is useful because we can see how competition among car companies has changed over time.
 
-**Strongest reason this analysis could be misleading:** This could be misleading because it is not the total market share, but the ZEV market share. My question A response was trying to find the total market share of ZEVs, but it required additional info, so it is important to remember that this is just ZEV market share by company.
+**Limitation:** This only measures concentration within ZEV sales, not across all new vehicles. The 2026 data also covers only part of the year. There are changes in the CEC's historical collection methodology, so year-to-year comparisons need some care.
 
-#### D. Brand Geography
+## Data source and project context
 
-Which make is disproportionately popular in each county compared with its statewide share? Explain how you construct your statistic and justify any data exclusions.
+The data comes from the [California Energy Commission's New ZEV Sales dashboard](https://www.energy.ca.gov/data-reports/energy-almanac/zero-emission-vehicle-and-infrastructure-statistics-collection/new-zev), using the original July 17, 2026 workbook in `data/`. The CEC updates its data over time, so these results should be understood as a snapshot.
 
-**Statistic and any exclusions:** \[Your response here.\]
-
-```{r}
-# Add your analysis code here.
-```
-
-**Answer and interpretation:** \[Your response here.\]
-
-**Strongest reason this analysis could be misleading:** \[Your response here.\]
-
-#### E. The Elon Effect
-
-Is there evidence that Tesla sales dropped in left-leaning counties relative to right-leaning counties following Elon Musk's involvement in DOGE in early 2025? Use the county groups provided in the assignment.
-
-```{r}
-# County groups provided in the assignment.
-dem_counties <- c("Alameda", "San Francisco", "Santa Clara", "Marin",
-                  "San Mateo", "Los Angeles", "Santa Cruz", "Humboldt")
-rep_counties <- c("Kern", "Shasta", "Modoc", "Lassen", "Tehama", "Kings",
-                  "Placer", "El Dorado")
-```
-
-**Comparison years and rationale:** \[Your response here.\]
-
-**Choice of raw sales counts or proportion of ZEV sales, and what this statistic does and does not control for:** \[Your response here.\]
-
-```{r}
-# Add your analysis code here.
-```
-
-**Answer and interpretation:** \[Your response here.\]
-
-**Strongest reason this analysis could be misleading:** \[Your response here.\]
+I completed this analysis for STAT 133: Concepts in Computing with Data at UC Berkeley in Fall 2026. I kept the original calculations and dataset, while cleaning up the presentation for my portfolio.
